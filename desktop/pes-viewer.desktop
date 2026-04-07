@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Visualizador PES
+Comment=Abra e visualize arquivos de bordado PES
+Exec=__BIN_PATH__ %f
+Icon=__ICON_PATH__
+Terminal=false
+Categories=Graphics;Utility;
+MimeType=application/x-pes-embroidery;
+StartupNotify=true
