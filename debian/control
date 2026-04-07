@@ -1,0 +1,10 @@
+Package: visualizador-pes
+Version: __VERSION__
+Section: graphics
+Priority: optional
+Architecture: amd64
+Maintainer: Haynan <haynan1@users.noreply.github.com>
+Depends: libgl1, libglib2.0-0, libxkbcommon0, libdbus-1-3, libfontconfig1, libegl1, libx11-xcb1
+Description: Visualizador desktop de arquivos PES
+ Aplicativo desktop para visualizar arquivos de bordado .PES com miniaturas,
+ modo tecnico, modo bordado, zoom, rotacao e integracao com Linux.

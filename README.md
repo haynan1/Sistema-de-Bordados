@@ -19,12 +19,15 @@ Visualizador desktop de arquivos `.PES` com miniaturas, modo técnico, modo bord
 - Botão para resetar a visualização
 - Botão e atalho `F11` para tela cheia
 - Integração desktop no Linux com atalho, ícone e associação de arquivos `.PES`
+- Script para gerar `.AppImage`
+- Script para gerar pacote `.deb`
 
 ## Tecnologias
 
 - Python 3.13
 - [PySide6](https://doc.qt.io/qtforpython-6/)
 - [pyembroidery](https://github.com/EmbroidePy/pyembroidery)
+- [PyInstaller](https://pyinstaller.org/)
 
 ## Estrutura do projeto
 
@@ -32,6 +35,10 @@ Visualizador desktop de arquivos `.PES` com miniaturas, modo técnico, modo bord
 .
 ├── assets/
 │   └── pes-viewer.svg
+├── debian/
+│   ├── control
+│   ├── postinst
+│   └── postrm
 ├── desktop/
 │   ├── pes-viewer.desktop
 │   └── pes-viewer-mime.xml
@@ -41,14 +48,35 @@ Visualizador desktop de arquivos `.PES` com miniaturas, modo técnico, modo bord
 │   ├── dotted_renderer.py
 │   └── realistic_renderer.py
 ├── scripts/
+│   ├── build_appimage.sh
+│   ├── build_deb.sh
 │   ├── install_desktop.sh
 │   └── run_pes_viewer.sh
 ├── file.py
+├── install.sh
 ├── LICENSE
 └── requirements.txt
 ```
 
-## Instalação
+## Instalação rápida
+
+Se você quer instalar tudo e já criar o app desktop no Linux, rode:
+
+```bash
+git clone https://github.com/haynan1/Sistema-de-Bordados.git
+cd Sistema-de-Bordados
+./install.sh
+```
+
+Esse script:
+
+- cria a `venv` se necessário
+- instala as dependências
+- registra o aplicativo no desktop Linux
+- cria atalho na área de trabalho
+- registra ícone e associação de `.PES`
+
+## Instalação manual
 
 ### 1. Clonar o projeto
 
@@ -70,6 +98,12 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
+### 4. Instalar integração desktop no Linux
+
+```bash
+./scripts/install_desktop.sh
+```
+
 ## Como executar
 
 Com a `venv` ativada:
@@ -88,6 +122,12 @@ Também é possível abrir um arquivo direto por argumento:
 
 ```bash
 ./venv/bin/python file.py /caminho/para/arquivo.pes
+```
+
+Depois da instalação desktop, o app também pode ser aberto por:
+
+```bash
+$HOME/.local/bin/visualizador-pes
 ```
 
 ## Como usar
@@ -131,22 +171,63 @@ Modo visual mais próximo do resultado final:
 - aplica sobreposição visual leve para sugerir volume do fio
 - prioriza leitura estética do bordado
 
-## Integração desktop no Linux
+## App desktop no Linux
 
-O projeto inclui um instalador para criar:
+Se você rodar:
 
-- entrada no menu de aplicativos
-- atalho na área de trabalho
-- ícone do aplicativo
-- associação de arquivos `.PES`
+```bash
+./install.sh
+```
 
-Execute:
+ou:
 
 ```bash
 ./scripts/install_desktop.sh
 ```
 
-Depois disso, o app pode aparecer como `Visualizador PES` no sistema.
+serão criados:
+
+- launcher em `~/.local/share/applications/visualizador-pes.desktop`
+- comando em `~/.local/bin/visualizador-pes`
+- ícone em `~/.local/share/icons/hicolor/scalable/apps/visualizador-pes.svg`
+- atalho na área de trabalho
+- associação para arquivos `.PES`
+
+## Gerar AppImage
+
+Para criar um pacote portátil `.AppImage`:
+
+```bash
+./scripts/build_appimage.sh
+```
+
+Saída esperada:
+
+```text
+dist/VisualizadorPES-x86_64.AppImage
+```
+
+## Gerar pacote .deb
+
+Para criar um pacote instalável Debian/Ubuntu:
+
+```bash
+./scripts/build_deb.sh
+```
+
+Saída esperada:
+
+```text
+dist/visualizador-pes_1.0.0_amd64.deb
+```
+
+Para instalar o pacote:
+
+```bash
+sudo apt install ./dist/visualizador-pes_1.0.0_amd64.deb
+```
+
+Esse pacote instala o aplicativo em `/opt/visualizador-pes`, cria o launcher em `/usr/bin/visualizador-pes` e registra o `.desktop`, ícone e MIME no sistema.
 
 ## Possíveis problemas
 
@@ -170,6 +251,14 @@ Garanta que a execução está usando a `venv` correta:
 ./venv/bin/python file.py
 ```
 
+### O build da AppImage falha
+
+Verifique se há internet disponível para baixar o `appimagetool` na primeira execução do script.
+
+### O build do .deb demora
+
+O empacotamento inclui o runtime do aplicativo e bibliotecas Qt, então o pacote final pode ficar grande e levar algum tempo para ser montado.
+
 ### VS Code mostra imports sublinhados
 
 Selecione o interpretador da `venv` no VS Code.
@@ -183,7 +272,7 @@ O projeto já inclui configuração de workspace em `.vscode/settings.json` para
 ## Roadmap sugerido
 
 - geração de miniaturas em background para pastas grandes
-- empacotamento em `AppImage`
+- melhoria do empacotamento para releases automatizadas
 - suporte a mais formatos de bordado
 - exportação de preview como imagem
 - controles de zoom focados no cursor
