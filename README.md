@@ -1,12 +1,53 @@
 # Visualizador PES
 
-Aplicativo desktop em Python para visualizar arquivos de bordado `.PES` com dois modos de renderização, navegação interativa e miniaturas de arquivos da pasta.
+[![Python](https://img.shields.io/badge/Python-3.13-blue.svg)](https://www.python.org/)
+[![PySide6](https://img.shields.io/badge/GUI-PySide6-41CD52.svg)](https://doc.qt.io/qtforpython-6/)
+[![Platform](https://img.shields.io/badge/Platform-Linux-lightgrey.svg)](#)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
+Aplicativo desktop em Python para visualizar arquivos de bordado `.PES` com miniaturas, modo técnico, modo bordado, zoom, rotação e integração com Linux.
 
 ## Descrição curta para o GitHub
 
 Visualizador desktop de arquivos `.PES` com miniaturas, modo técnico, modo bordado, zoom, rotação e integração com Linux.
 
-## Recursos
+## Instalação para iniciantes
+
+Se você quer apenas instalar e usar no Linux, rode estes 3 comandos:
+
+```bash
+git clone https://github.com/haynan1/Sistema-de-Bordados.git
+cd Sistema-de-Bordados
+./install.sh
+```
+
+Depois disso, abra o app:
+
+- pelo menu de aplicativos
+- pelo atalho da área de trabalho
+- ou com:
+
+```bash
+$HOME/.local/bin/visualizador-pes
+```
+
+## O que o aplicativo faz
+
+O `Visualizador PES` permite:
+
+- abrir arquivos `.PES`
+- visualizar o bordado em dois modos
+- ver miniaturas dos arquivos `.PES` de uma pasta
+- usar zoom
+- arrastar para mover o bordado
+- rotacionar a visualização
+- resetar a visualização
+- usar tela cheia
+- instalar como app desktop no Linux
+- abrir arquivos `.PES` pelo sistema
+- gerar versões `.deb` e `.AppImage`
+
+## Recursos principais
 
 - Abertura de arquivos `.PES`
 - Dois modos de visualização:
@@ -21,6 +62,41 @@ Visualizador desktop de arquivos `.PES` com miniaturas, modo técnico, modo bord
 - Integração desktop no Linux com atalho, ícone e associação de arquivos `.PES`
 - Script para gerar `.AppImage`
 - Script para gerar pacote `.deb`
+
+## Screenshots
+
+Adicione imagens reais do aplicativo nesta pasta quando quiser enriquecer o repositório:
+
+```text
+assets/screenshots/
+```
+
+Sugestão de nomes:
+
+- `assets/screenshots/tela-inicial.png`
+- `assets/screenshots/miniaturas.png`
+- `assets/screenshots/modo-pontilhado.png`
+- `assets/screenshots/modo-bordado.png`
+
+Modelo pronto para usar no GitHub:
+
+```md
+![Tela inicial](assets/screenshots/tela-inicial.png)
+![Miniaturas](assets/screenshots/miniaturas.png)
+![Modo pontilhado](assets/screenshots/modo-pontilhado.png)
+![Modo bordado](assets/screenshots/modo-bordado.png)
+```
+
+Se os arquivos já existirem no futuro, você pode descomentar ou colar algo assim:
+
+<!--
+## Preview
+
+![Tela inicial](assets/screenshots/tela-inicial.png)
+![Miniaturas](assets/screenshots/miniaturas.png)
+![Modo pontilhado](assets/screenshots/modo-pontilhado.png)
+![Modo bordado](assets/screenshots/modo-bordado.png)
+-->
 
 ## Tecnologias
 
@@ -57,6 +133,22 @@ Visualizador desktop de arquivos `.PES` com miniaturas, modo técnico, modo bord
 ├── LICENSE
 └── requirements.txt
 ```
+
+## Formas de usar
+
+Você pode usar o aplicativo de 4 formas:
+
+### 1. Pelo código Python
+Bom para desenvolvimento e testes.
+
+### 2. Como app desktop no Linux
+Bom para uso normal no computador.
+
+### 3. Como pacote `.deb`
+Bom para instalar como programa no sistema.
+
+### 4. Como `.AppImage`
+Bom para usar sem instalação tradicional.
 
 ## Instalação rápida
 
@@ -104,7 +196,9 @@ pip install -r requirements.txt
 ./scripts/install_desktop.sh
 ```
 
-## Como executar
+## Como abrir o aplicativo
+
+### Pelo Python
 
 Com a `venv` ativada:
 
@@ -112,86 +206,229 @@ Com a `venv` ativada:
 python file.py
 ```
 
-Ou sem ativar a `venv`:
+Sem ativar a `venv`:
 
 ```bash
 ./venv/bin/python file.py
 ```
 
-Também é possível abrir um arquivo direto por argumento:
+Abrindo um arquivo direto:
 
 ```bash
 ./venv/bin/python file.py /caminho/para/arquivo.pes
 ```
 
-Depois da instalação desktop, o app também pode ser aberto por:
+### Pelo app desktop
+
+Depois da instalação desktop:
+
+- abra pelo menu de aplicativos
+- abra pelo atalho da área de trabalho
+- ou use:
 
 ```bash
 $HOME/.local/bin/visualizador-pes
 ```
 
-## Como usar
+## Instalar pelo pacote `.deb`
 
-### Abrir um arquivo `.PES`
+Se você gerou ou recebeu o arquivo:
 
-1. Clique em `Abrir .PES`
-2. Selecione o arquivo desejado
-
-### Abrir uma pasta com miniaturas
-
-1. Clique em `Abrir pasta .PES`
-2. Escolha uma pasta que contenha arquivos `.PES`
-3. Clique em qualquer miniatura na lateral para abrir o arquivo
-
-### Navegação
-
-- Roda do mouse: zoom
-- Clique esquerdo + arrastar: mover o bordado
-- Controle de rotação: gira a visualização
-- `Resetar visualização`: volta rotação, zoom e posição ao padrão
-- `Tela cheia` ou `F11`: alterna tela cheia
-
-## Modos de renderização
-
-### Pontilhado
-
-Modo técnico para inspeção da trajetória de costura:
-
-- mostra cada ponto individualmente
-- conecta pontos com linhas finas
-- exibe `jump stitches`
-- facilita debug visual do arquivo
-
-### Bordado
-
-Modo visual mais próximo do resultado final:
-
-- usa traços mais espessos
-- oculta jumps
-- aplica sobreposição visual leve para sugerir volume do fio
-- prioriza leitura estética do bordado
-
-## App desktop no Linux
-
-Se você rodar:
-
-```bash
-./install.sh
+```text
+dist/visualizador-pes_1.0.0_amd64.deb
 ```
 
-ou:
+instale com:
 
 ```bash
-./scripts/install_desktop.sh
+sudo apt install ./dist/visualizador-pes_1.0.0_amd64.deb
 ```
 
-serão criados:
+Depois disso, o app ficará instalado no sistema.
 
-- launcher em `~/.local/share/applications/visualizador-pes.desktop`
-- comando em `~/.local/bin/visualizador-pes`
-- ícone em `~/.local/share/icons/hicolor/scalable/apps/visualizador-pes.svg`
-- atalho na área de trabalho
-- associação para arquivos `.PES`
+Para remover:
+
+```bash
+sudo apt remove visualizador-pes
+```
+
+## Usar pela `.AppImage`
+
+Se você gerou ou recebeu o arquivo:
+
+```text
+dist/VisualizadorPES-x86_64.AppImage
+```
+
+rode:
+
+```bash
+chmod +x ./dist/VisualizadorPES-x86_64.AppImage
+./dist/VisualizadorPES-x86_64.AppImage
+```
+
+## Recursos da interface
+
+### Abrir arquivo `.PES`
+
+Botão:
+
+- `Abrir .PES`
+
+Função:
+
+- abre um arquivo de bordado específico
+
+### Abrir pasta com arquivos `.PES`
+
+Botão:
+
+- `Abrir pasta .PES`
+
+Função:
+
+- carrega todos os arquivos `.PES` da pasta
+- mostra miniaturas na lateral
+- permite clicar para trocar rapidamente entre arquivos
+
+### Miniaturas laterais
+
+Função:
+
+- mostra preview dos arquivos da pasta
+- evita abrir um por um no modo principal
+- ajuda a localizar o desenho certo
+
+### Modo `Pontilhado`
+
+Modo técnico para análise do bordado.
+
+Mostra:
+
+- pontos individuais
+- linhas entre pontos
+- saltos (`jump stitches`)
+- caminho técnico da máquina
+
+Ideal para:
+
+- debug
+- inspeção técnica
+- entender costura e trajetórias
+
+### Modo `Bordado`
+
+Modo visual para simular o resultado final.
+
+Mostra:
+
+- linha mais espessa
+- aparência contínua
+- visual mais próximo do fio bordado
+- jumps ocultos
+
+Ideal para:
+
+- visualização estética
+- conferência do resultado final
+
+### Zoom
+
+Comando:
+
+- roda do mouse
+
+Função:
+
+- aproxima ou afasta a visualização
+
+### Arrastar para mover
+
+Comando:
+
+- clique esquerdo + arrastar
+
+Função:
+
+- move o bordado na tela
+
+### Rotação
+
+Controles:
+
+- campo de rotação em graus
+- botões `Girar -90°` e `Girar +90°`
+
+Função:
+
+- gira o bordado para melhor análise
+
+### Resetar visualização
+
+Botão:
+
+- `Resetar visualização`
+
+Função:
+
+- volta tudo ao padrão:
+  - rotação `0`
+  - zoom `1.0`
+  - posição central
+
+### Tela cheia
+
+Botão:
+
+- `Tela cheia`
+
+Atalho:
+
+- `F11`
+
+Função:
+
+- amplia a área de visualização
+- melhora a análise de arquivos grandes
+
+## Como testar manualmente
+
+Depois de abrir o app, faça estes testes:
+
+### Teste básico
+
+1. clique em `Abrir .PES`
+2. selecione um arquivo `.pes`
+3. veja se o desenho aparece
+
+### Teste de navegação
+
+1. use a roda do mouse
+2. arraste com clique esquerdo
+3. clique em `Resetar visualização`
+
+### Teste de rotação
+
+1. altere o valor da rotação
+2. use `Girar -90°`
+3. use `Girar +90°`
+
+### Teste de modos
+
+1. selecione `Pontilhado`
+2. selecione `Bordado`
+3. compare os dois modos
+
+### Teste de miniaturas
+
+1. clique em `Abrir pasta .PES`
+2. escolha uma pasta com vários arquivos
+3. clique nas miniaturas da lateral
+
+### Teste de tela cheia
+
+1. clique em `Tela cheia`
+2. pressione `F11`
 
 ## Gerar AppImage
 
@@ -207,7 +444,7 @@ Saída esperada:
 dist/VisualizadorPES-x86_64.AppImage
 ```
 
-## Gerar pacote .deb
+## Gerar pacote `.deb`
 
 Para criar um pacote instalável Debian/Ubuntu:
 
@@ -229,53 +466,78 @@ sudo apt install ./dist/visualizador-pes_1.0.0_amd64.deb
 
 Esse pacote instala o aplicativo em `/opt/visualizador-pes`, cria o launcher em `/usr/bin/visualizador-pes` e registra o `.desktop`, ícone e MIME no sistema.
 
-## Possíveis problemas
+## Problemas comuns
 
-### O atalho do desktop não abre
+### O app não abre pelo atalho
 
-Se o ambiente gráfico estiver usando cache antigo:
-
-1. faça logout/login
-2. ou reinicie o gerenciador de arquivos
-3. ou execute novamente:
+Tente:
 
 ```bash
 ./scripts/install_desktop.sh
 ```
 
+Se necessário:
+
+- faça logout/login
+- reabra o gerenciador de arquivos
+
 ### Erro ao importar `PySide6`
 
-Garanta que a execução está usando a `venv` correta:
+Use:
 
 ```bash
 ./venv/bin/python file.py
 ```
 
-### O build da AppImage falha
+### O editor mostra erro de import
 
-Verifique se há internet disponível para baixar o `appimagetool` na primeira execução do script.
+Selecione a `venv` do projeto no editor.
 
-### O build do .deb demora
+### A `.AppImage` não abre
+
+Garanta permissão:
+
+```bash
+chmod +x ./dist/VisualizadorPES-x86_64.AppImage
+```
+
+### O `.deb` não instala
+
+Use:
+
+```bash
+sudo apt install ./dist/visualizador-pes_1.0.0_amd64.deb
+```
+
+### O build do `.deb` demora
 
 O empacotamento inclui o runtime do aplicativo e bibliotecas Qt, então o pacote final pode ficar grande e levar algum tempo para ser montado.
 
-### VS Code mostra imports sublinhados
+## Melhor forma de uso para cada perfil
 
-Selecione o interpretador da `venv` no VS Code.
+### Usuário comum
 
-O projeto já inclui configuração de workspace em `.vscode/settings.json` para ajudar nessa detecção.
+Use:
+
+- `.deb`
+- ou `.AppImage`
+
+### Usuário Linux que quer integração no desktop
+
+Use:
+
+- `./install.sh`
+
+### Desenvolvedor
+
+Use:
+
+- `python file.py`
+- ou rode direto pela `venv`
 
 ## Autor
 
 - GitHub: [haynan1](https://github.com/haynan1)
-
-## Roadmap sugerido
-
-- geração de miniaturas em background para pastas grandes
-- melhoria do empacotamento para releases automatizadas
-- suporte a mais formatos de bordado
-- exportação de preview como imagem
-- controles de zoom focados no cursor
 
 ## Licença
 
