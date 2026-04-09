@@ -114,7 +114,7 @@ class BaseRenderer(ABC):
         transformed = []
         for rotated_x, rotated_y in rotated_points:
             px = offset_x + (rotated_x - rotated_min_x) * scale
-            py = offset_y + (rotated_max_y - rotated_y) * scale
+            py = offset_y + (rotated_y - rotated_min_y) * scale
             transformed.append(QPointF(px, py))
         return transformed
 

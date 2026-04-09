@@ -460,18 +460,38 @@ class MainWindow(QMainWindow):
         self.populate_thumbnails(Path(folder))
 
     def load_path(self, path: Path) -> None:
-        if not path.exists():
+        normalized = path.expanduser().resolve()
+        if not normalized.exists():
             QMessageBox.warning(self, "Arquivo não encontrado", f"Não encontrei: {path}")
             return
 
-        self.populate_thumbnails(path.parent)
-        self.select_thumbnail(path)
-        self.open_document(path)
+        if normalized.is_dir():
+            self.populate_thumbnails(normalized)
+            return
+
+        self.show_single_file(normalized)
+        self.open_document(normalized)
+
+    def show_single_file(self, path: Path) -> None:
+        path = path.expanduser().resolve()
+        self.current_folder = path.parent
+
+        thumbnail = self.thumbnail_cache.get(path)
+        if thumbnail is None:
+            thumbnail = build_thumbnail(path)
+            self.thumbnail_cache[path] = thumbnail
+
+        self.thumbnail_list.clear()
+        item = QListWidgetItem(thumbnail.icon, path.name)
+        item.setData(Qt.UserRole, str(path))
+        item.setToolTip(thumbnail.error or str(path))
+        self.thumbnail_list.addItem(item)
+        self.thumbnail_list.setCurrentItem(item)
 
     def populate_thumbnails(self, folder: Path) -> None:
         folder = folder.expanduser().resolve()
         self.current_folder = folder
-        pes_files = sorted(folder.glob("*.pes")) + sorted(folder.glob("*.PES"))
+        pes_files = sorted({pes_file.resolve() for pes_file in folder.glob("*.[pP][eE][sS]")})
 
         self.thumbnail_list.clear()
         if not pes_files:
