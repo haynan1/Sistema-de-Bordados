@@ -45,6 +45,7 @@ O `Visualizador PES` permite:
 - usar tela cheia
 - instalar como app desktop no Linux
 - abrir arquivos `.PES` pelo sistema
+- exibir miniaturas `.PES` no gerenciador de arquivos do Linux após a instalação desktop
 - gerar versões `.deb` e `.AppImage`
 
 ## Recursos principais
@@ -60,6 +61,7 @@ O `Visualizador PES` permite:
 - Botão para resetar a visualização
 - Botão e atalho `F11` para tela cheia
 - Integração desktop no Linux com atalho, ícone e associação de arquivos `.PES`
+- Geração de miniaturas `.PES` no sistema de arquivos Linux via thumbnailer local
 - Script para gerar `.AppImage`
 - Script para gerar pacote `.deb`
 
