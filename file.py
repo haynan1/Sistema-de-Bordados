@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -40,6 +41,8 @@ from renderer.dotted_renderer import DottedRenderer
 from renderer.realistic_renderer import RealisticRenderer
 
 THUMBNAIL_SIZE = 140
+THUMBNAIL_ITEM_WIDTH = 150
+THUMBNAIL_ITEM_HEIGHT = 198
 
 
 @dataclass
@@ -53,6 +56,11 @@ class EmbroideryDocument:
     def stitch_count(self) -> int:
         return sum(1 for stitch in self.stitches if stitch.command == "stitch")
 
+    @property
+    def size_mm(self) -> tuple[float, float]:
+        # pyembroidery exposes stitch coordinates in tenths of a millimeter.
+        return (self.bounds.width() / 10.0, self.bounds.height() / 10.0)
+
 
 @dataclass
 class EmbroideryThumbnail:
@@ -60,6 +68,69 @@ class EmbroideryThumbnail:
     icon: QIcon
     document: EmbroideryDocument | None
     error: str | None = None
+
+
+def format_dimension_cm(value_mm: float) -> str:
+    value_cm = value_mm / 10.0
+    rounded = round(value_cm)
+    if abs(value_cm - rounded) < 0.05:
+        return str(int(rounded))
+    return f"{value_cm:.1f}".replace(".", ",")
+
+
+def format_matrix_label(document: EmbroideryDocument | None) -> str | None:
+    if document is None:
+        return None
+
+    width_mm, height_mm = document.size_mm
+    smaller = min(width_mm, height_mm)
+    larger = max(width_mm, height_mm)
+    return f"Desenho {format_dimension_cm(smaller)}x{format_dimension_cm(larger)} cm"
+
+
+def extract_nominal_hoop_label(path: Path) -> str | None:
+    stem = path.stem
+    match = re.search(r"(\d+(?:[.,]\d+)?)\s*[xX]\s*(\d+(?:[.,]\d+)?)", stem)
+    if match:
+        first, second = match.groups()
+        values = sorted((float(first.replace(",", ".")), float(second.replace(",", "."))))
+        return f"Matriz {format_dimension_cm(values[0] * 10.0)}x{format_dimension_cm(values[1] * 10.0)} cm"
+
+    match = re.search(r"(\d+(?:[.,]\d+)?)\s*CM\b", stem, re.IGNORECASE)
+    if match:
+        value_cm = float(match.group(1).replace(",", "."))
+        return f"Matriz nominal {format_dimension_cm(value_cm * 10.0)} cm"
+
+    return None
+
+
+def build_thumbnail_label(path: Path, document: EmbroideryDocument | None) -> str:
+    design_label = format_matrix_label(document)
+    nominal_label = extract_nominal_hoop_label(path)
+
+    if design_label is None and nominal_label is None:
+        return path.name
+
+    details = design_label or nominal_label
+    return f"{path.name}\n{details}"
+
+
+def build_thumbnail_tooltip(path: Path, thumbnail: EmbroideryThumbnail) -> str:
+    if thumbnail.error:
+        return thumbnail.error
+
+    details = [str(path)]
+    nominal_label = extract_nominal_hoop_label(path)
+    design_label = format_matrix_label(thumbnail.document)
+
+    if nominal_label is not None:
+        details.append(nominal_label)
+    if design_label is not None:
+        details.append(design_label)
+
+    if len(details) == 1:
+        return str(path)
+    return "\n".join(details)
 
 
 def decode_command(command: int) -> str | None:
@@ -358,14 +429,16 @@ class MainWindow(QMainWindow):
         open_folder_button.clicked.connect(self.open_folder)
 
         self.info_label = QLabel("Nenhum arquivo carregado")
+        self.info_label.setWordWrap(True)
+        self.info_label.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Minimum)
         self.info_label.setStyleSheet("color: #4e4e4e; padding-left: 8px;")
 
         self.thumbnail_list = QListWidget()
         self.thumbnail_list.setViewMode(QListView.IconMode)
         self.thumbnail_list.setIconSize(QSize(THUMBNAIL_SIZE, THUMBNAIL_SIZE))
         self.thumbnail_list.setResizeMode(QListWidget.Adjust)
-        self.thumbnail_list.setGridSize(QSize(168, 186))
-        self.thumbnail_list.setSpacing(10)
+        self.thumbnail_list.setGridSize(QSize(THUMBNAIL_ITEM_WIDTH, THUMBNAIL_ITEM_HEIGHT))
+        self.thumbnail_list.setSpacing(8)
         self.thumbnail_list.setWordWrap(True)
         self.thumbnail_list.itemClicked.connect(self.on_thumbnail_clicked)
 
@@ -391,13 +464,13 @@ class MainWindow(QMainWindow):
         controls.addWidget(reset_view_button)
         controls.addWidget(fullscreen_button)
         controls.addStretch(1)
-        controls.addWidget(self.info_label)
 
         right_panel = QWidget()
         right_layout = QVBoxLayout(right_panel)
         right_layout.setContentsMargins(0, 0, 0, 0)
-        right_layout.setSpacing(12)
+        right_layout.setSpacing(10)
         right_layout.addLayout(controls)
+        right_layout.addWidget(self.info_label)
         right_layout.addWidget(self.viewer)
 
         splitter = QSplitter()
@@ -406,7 +479,7 @@ class MainWindow(QMainWindow):
         splitter.setChildrenCollapsible(True)
         splitter.setStretchFactor(0, 0)
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([320, 1000])
+        splitter.setSizes([260, 1060])
 
         container = QWidget()
         layout = QVBoxLayout(container)
@@ -482,9 +555,9 @@ class MainWindow(QMainWindow):
             self.thumbnail_cache[path] = thumbnail
 
         self.thumbnail_list.clear()
-        item = QListWidgetItem(thumbnail.icon, path.name)
+        item = QListWidgetItem(thumbnail.icon, build_thumbnail_label(path, thumbnail.document))
         item.setData(Qt.UserRole, str(path))
-        item.setToolTip(thumbnail.error or str(path))
+        item.setToolTip(build_thumbnail_tooltip(path, thumbnail))
         self.thumbnail_list.addItem(item)
         self.thumbnail_list.setCurrentItem(item)
 
@@ -506,9 +579,9 @@ class MainWindow(QMainWindow):
                 thumbnail = build_thumbnail(pes_file)
                 self.thumbnail_cache[pes_file] = thumbnail
 
-            item = QListWidgetItem(thumbnail.icon, pes_file.name)
+            item = QListWidgetItem(thumbnail.icon, build_thumbnail_label(pes_file, thumbnail.document))
             item.setData(Qt.UserRole, str(pes_file))
-            item.setToolTip(thumbnail.error or str(pes_file))
+            item.setToolTip(build_thumbnail_tooltip(pes_file, thumbnail))
             self.thumbnail_list.addItem(item)
 
     def select_thumbnail(self, path: Path) -> None:
@@ -551,8 +624,11 @@ class MainWindow(QMainWindow):
         filename = document.source_path.name if document.source_path else "arquivo"
         colors = max((stitch.color_index for stitch in document.stitches), default=-1) + 1
         folder_text = str(document.source_path.parent) if document.source_path else ""
+        nominal_label = extract_nominal_hoop_label(document.source_path) if document.source_path else None
+        design_label = format_matrix_label(document) or "Desenho desconhecido"
+        size_label = f"{nominal_label} | {design_label}" if nominal_label else design_label
         self.info_label.setText(
-            f"{filename} | {document.stitch_count} pontos | {colors} cores | {len(document.stitches)} eventos | {folder_text}"
+            f"{filename} | {size_label} | {document.stitch_count} pontos | {colors} cores | {len(document.stitches)} eventos | {folder_text}"
         )
 
 
